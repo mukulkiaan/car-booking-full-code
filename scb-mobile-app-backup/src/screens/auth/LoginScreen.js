@@ -54,13 +54,13 @@ export default function LoginScreen({ navigation }) {
   const handleSendOtp = async () => {
     setError('');
     const cleanDigits = riderPhone.replace(/\D/g, '').slice(-10);
-    if (cleanDigits.length < 10) {
+    if (cleanDigits.length < 10 || !/^[6-9]\d{9}$/.test(cleanDigits) || /^(\d)\1{9}$/.test(cleanDigits)) {
       setError(
         locale === 'nimadi'
-          ? '10 अंकों को सही मोबाइल नंबर डालो।'
+          ? '10 अंकों को सही मोबाइल नंबर डालो (6, 7, 8 या 9 से शुरू)'
           : locale === 'hi'
-          ? 'कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।'
-          : 'Please enter a valid 10-digit mobile number.'
+          ? 'कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें (6, 7, 8 या 9 से शुरू)'
+          : 'Please enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.'
       );
       return;
     }

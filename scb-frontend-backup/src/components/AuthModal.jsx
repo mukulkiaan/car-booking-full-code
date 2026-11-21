@@ -94,6 +94,11 @@ const AuthModal = ({ isOpen, onClose, onLogin, initialMode = 'login' }) => {
       return;
     }
 
+    if (!/^[6-9]\d{9}$/.test(cleanPhone) || /^(\d)\1{9}$/.test(cleanPhone)) {
+      toast.error('Kripya apna sahi 10-digit mobile number daalein (6, 7, 8 ya 9 se shuru hone wala)');
+      return;
+    }
+
     setIsOtpLoading(true);
 
     try {

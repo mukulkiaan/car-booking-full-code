@@ -457,10 +457,10 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
   // Dynamic App Settings (QR Code, UPI, Helpline)
   const [appSettings, setAppSettings] = useState({
     qrCodeUrl: null,
-    upiId: '9755339783@upi',
+    upiId: '',
     advanceAmount: 200,
-    helpline1: '6261828036',
-    helpline2: '9755339783',
+    helpline1: '',
+    helpline2: '',
   });
 
   // Advance Booking Modal State
@@ -474,10 +474,10 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
         if (res) {
           setAppSettings({
             qrCodeUrl: res.qrCodeUrl || null,
-            upiId: res.upiId || '9755339783@upi',
+            upiId: res.upiId || '',
             advanceAmount: res.advanceAmount || 200,
-            helpline1: res.helpline1 || '6261828036',
-            helpline2: res.helpline2 || '9755339783',
+            helpline1: res.helpline1 || '',
+            helpline2: res.helpline2 || '',
           });
         }
       })
@@ -2142,7 +2142,7 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
               <div className="flex flex-col items-center justify-center p-5 bg-white rounded-2xl border-2 border-primary/30 shadow-inner my-4">
                 <div className="w-48 h-48 bg-white p-2 rounded-xl flex items-center justify-center border border-border shadow-sm">
                   <img
-                    src={appSettings.qrCodeUrl || `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${appSettings.upiId}&pn=SafarSetu&am=${appSettings.advanceAmount || 200}&cu=INR`)}`}
+                    src={appSettings.qrCodeUrl || (appSettings.upiId ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${appSettings.upiId}&pn=SafarSetu&am=${appSettings.advanceAmount || 200}&cu=INR`)}` : `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https%3A%2F%2Fsafarsetunimad.netlify.app`)}
                     alt="SafarSetu UPI QR Code"
                     className="w-full h-full object-contain"
                   />
@@ -2152,29 +2152,33 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
                 </p>
 
                 {/* UPI ID with Copy button */}
-                <div className="mt-3 flex items-center gap-2 bg-dark/5 px-3 py-1.5 rounded-xl border border-border">
-                  <span className="text-xs font-bold text-muted">UPI ID:</span>
-                  <strong className="text-xs font-black text-dark">{appSettings.upiId}</strong>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(appSettings.upiId);
-                      toast.success('UPI ID copied!');
-                    }}
-                    className="text-primary hover:text-dark text-xs p-1"
-                    title="Copy UPI ID"
-                  >
-                    <FaCopy />
-                  </button>
-                </div>
+                {appSettings.upiId && (
+                  <div className="mt-3 flex items-center gap-2 bg-dark/5 px-3 py-1.5 rounded-xl border border-border">
+                    <span className="text-xs font-bold text-muted">UPI ID:</span>
+                    <strong className="text-xs font-black text-dark">{appSettings.upiId}</strong>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(appSettings.upiId);
+                        toast.success('UPI ID copied!');
+                      }}
+                      className="text-primary hover:text-dark text-xs p-1"
+                      title="Copy UPI ID"
+                    >
+                      <FaCopy />
+                    </button>
+                  </div>
+                )}
 
                 {/* Direct Pay via UPI link */}
-                <a
-                  href={`upi://pay?pa=${encodeURIComponent(appSettings.upiId)}&pn=SafarSetu&am=${appSettings.advanceAmount || 200}&cu=INR`}
-                  className="mt-3 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-primary hover:underline"
-                >
-                  <FaMoneyBillWave /> Pay Directly on UPI App ↗
-                </a>
+                {appSettings.upiId && (
+                  <a
+                    href={`upi://pay?pa=${encodeURIComponent(appSettings.upiId)}&pn=SafarSetu&am=${appSettings.advanceAmount || 200}&cu=INR`}
+                    className="mt-3 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-primary hover:underline"
+                  >
+                    <FaMoneyBillWave /> Pay Directly on UPI App ↗
+                  </a>
+                )}
               </div>
 
               {/* UTR Input */}

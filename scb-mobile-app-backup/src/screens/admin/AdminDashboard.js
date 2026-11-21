@@ -43,10 +43,10 @@ export default function AdminDashboard({ navigation }) {
 
   // App Settings (QR Code, UPI, Helpline)
   const [qrCodeUrl, setQrCodeUrl] = useState('');
-  const [upiId, setUpiId] = useState('9755339783@upi');
+  const [upiId, setUpiId] = useState('');
   const [advanceAmount, setAdvanceAmount] = useState('200');
-  const [helpline1, setHelpline1] = useState('6261828036');
-  const [helpline2, setHelpline2] = useState('9755339783');
+  const [helpline1, setHelpline1] = useState('');
+  const [helpline2, setHelpline2] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
 
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -295,10 +295,10 @@ export default function AdminDashboard({ navigation }) {
         const settingsRes = await api.get('/api/admin/settings');
         if (settingsRes.data) {
           setQrCodeUrl(settingsRes.data.qrCodeUrl || '');
-          setUpiId(settingsRes.data.upiId || '9755339783@upi');
+          setUpiId(settingsRes.data.upiId || '');
           setAdvanceAmount(String(settingsRes.data.advanceAmount || '200'));
-          setHelpline1(settingsRes.data.helpline1 || '6261828036');
-          setHelpline2(settingsRes.data.helpline2 || '9755339783');
+          setHelpline1(settingsRes.data.helpline1 || '');
+          setHelpline2(settingsRes.data.helpline2 || '');
         }
       } catch (_sErr) {
         // keep defaults
@@ -1334,17 +1334,17 @@ function getAdminCarImage(car) {
       setSavingSettings(true);
       const res = await api.patch('/api/admin/settings', {
         qrCodeUrl: qrCodeUrl ? qrCodeUrl.trim() : null,
-        upiId: upiId ? upiId.trim() : '9755339783@upi',
-        advanceAmount: parseFloat(advanceAmount) || 200,
-        helpline1: helpline1 ? helpline1.trim() : '6261828036',
-        helpline2: helpline2 ? helpline2.trim() : '9755339783',
+        upiId: upiId ? upiId.trim() : '',
+        advanceAmount: parseFloat(advanceAmount) || 0,
+        helpline1: helpline1 ? helpline1.trim() : '',
+        helpline2: helpline2 ? helpline2.trim() : '',
       });
       if (res?.data?.settings) {
         setQrCodeUrl(res.data.settings.qrCodeUrl || '');
-        setUpiId(res.data.settings.upiId || '9755339783@upi');
+        setUpiId(res.data.settings.upiId || '');
         setAdvanceAmount(String(res.data.settings.advanceAmount ?? '200'));
-        setHelpline1(res.data.settings.helpline1 || '6261828036');
-        setHelpline2(res.data.settings.helpline2 || '9755339783');
+        setHelpline1(res.data.settings.helpline1 || '');
+        setHelpline2(res.data.settings.helpline2 || '');
       }
       Alert.alert('Success', 'Admin QR Code & Helpline settings saved successfully!');
     } catch (err) {
@@ -1355,7 +1355,7 @@ function getAdminCarImage(car) {
   };
 
   const renderSettingsSection = () => {
-    const previewQr = qrCodeUrl || `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${upiId || '9755339783@upi'}&pn=SafarSetu&am=${advanceAmount || 200}&cu=INR`)}`;
+    const previewQr = qrCodeUrl || (upiId ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${upiId}&pn=SafarSetu&am=${advanceAmount || 200}&cu=INR`)}` : 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https%3A%2F%2Fsafarsetunimad.netlify.app');
     return (
       <ScrollView style={{ padding: 16 }} contentContainerStyle={{ paddingBottom: 60 }}>
         <View style={styles.settingsCard}>

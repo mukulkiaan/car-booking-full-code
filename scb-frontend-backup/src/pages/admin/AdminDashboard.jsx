@@ -90,10 +90,10 @@ const AdminDashboard = ({ activeTab }) => {
 
   // App Settings (QR Code, UPI, Helpline)
   const [qrCodeUrl, setQrCodeUrl] = useState('');
-  const [upiId, setUpiId] = useState('9755339783@upi');
+  const [upiId, setUpiId] = useState('');
   const [advanceAmount, setAdvanceAmount] = useState('200');
-  const [helpline1, setHelpline1] = useState('6261828036');
-  const [helpline2, setHelpline2] = useState('9755339783');
+  const [helpline1, setHelpline1] = useState('');
+  const [helpline2, setHelpline2] = useState('');
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [waStatus, setWaStatus] = useState({ ready: false, qrDataUrl: null, loading: false });
 
@@ -250,10 +250,10 @@ const AdminDashboard = ({ activeTab }) => {
     api('/api/admin/settings').then(s => {
       if (s) {
         setQrCodeUrl(s.qrCodeUrl || '');
-        setUpiId(s.upiId || '9755339783@upi');
-        setAdvanceAmount(String(s.advanceAmount ?? '200'));
-        setHelpline1(s.helpline1 || '6261828036');
-        setHelpline2(s.helpline2 || '9755339783');
+        setUpiId(s.upiId || '');
+        setAdvanceAmount(s.advanceAmount !== undefined && s.advanceAmount !== null ? String(s.advanceAmount) : '200');
+        setHelpline1(s.helpline1 || '');
+        setHelpline2(s.helpline2 || '');
       }
     }).catch(() => {});
     fetchWhatsAppStatus();
@@ -306,18 +306,18 @@ const AdminDashboard = ({ activeTab }) => {
         method: 'PATCH',
         body: JSON.stringify({
           qrCodeUrl: qrCodeUrl ? qrCodeUrl.trim() : null,
-          upiId: upiId ? upiId.trim() : '9755339783@upi',
-          advanceAmount: parseFloat(advanceAmount) || 200,
-          helpline1: helpline1 ? helpline1.trim() : '6261828036',
-          helpline2: helpline2 ? helpline2.trim() : '9755339783',
+          upiId: upiId ? upiId.trim() : '',
+          advanceAmount: parseFloat(advanceAmount) || 0,
+          helpline1: helpline1 ? helpline1.trim() : '',
+          helpline2: helpline2 ? helpline2.trim() : '',
         }),
       });
       if (res?.settings) {
         setQrCodeUrl(res.settings.qrCodeUrl || '');
-        setUpiId(res.settings.upiId || '9755339783@upi');
-        setAdvanceAmount(String(res.settings.advanceAmount ?? '200'));
-        setHelpline1(res.settings.helpline1 || '6261828036');
-        setHelpline2(res.settings.helpline2 || '9755339783');
+        setUpiId(res.settings.upiId || '');
+        setAdvanceAmount(res.settings.advanceAmount !== undefined && res.settings.advanceAmount !== null ? String(res.settings.advanceAmount) : '200');
+        setHelpline1(res.settings.helpline1 || '');
+        setHelpline2(res.settings.helpline2 || '');
       }
       toast.success('Admin QR Code & Helpline settings saved successfully!');
     } catch (err) {
@@ -1413,7 +1413,7 @@ const AdminDashboard = ({ activeTab }) => {
               <div className="bg-dark/5 p-6 rounded-2xl border border-border flex flex-col items-center justify-center text-center mb-6">
                 <div className="w-48 h-48 bg-white p-3 rounded-2xl shadow-md border border-border mb-3 flex items-center justify-center">
                   <img
-                    src={qrCodeUrl || `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${upiId || '9755339783@upi'}&pn=SafarSetu&am=${advanceAmount || 200}&cu=INR`)}`}
+                    src={qrCodeUrl || (upiId ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${upiId}&pn=SafarSetu&am=${advanceAmount || 200}&cu=INR`)}` : `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https%3A%2F%2Fsafarsetunimad.netlify.app`)}
                     alt="SafarSetu UPI QR Code"
                     className="w-full h-full object-contain"
                   />
@@ -1457,7 +1457,8 @@ const AdminDashboard = ({ activeTab }) => {
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
-                    placeholder="e.g. 9755339783@upi"
+                    placeholder="e.g. yourname@upi"
+                    autoComplete="off"
                     className="w-full bg-white border border-border rounded-xl px-4 py-3 text-sm font-bold text-dark focus:outline-none focus:border-primary"
                   />
                 </div>
@@ -1471,6 +1472,7 @@ const AdminDashboard = ({ activeTab }) => {
                     value={advanceAmount}
                     onChange={(e) => setAdvanceAmount(e.target.value)}
                     placeholder="200"
+                    autoComplete="off"
                     className="w-full bg-white border border-border rounded-xl px-4 py-3 text-sm font-bold text-dark focus:outline-none focus:border-primary"
                   />
                 </div>
@@ -1484,7 +1486,8 @@ const AdminDashboard = ({ activeTab }) => {
                       type="text"
                       value={helpline1}
                       onChange={(e) => setHelpline1(e.target.value)}
-                      placeholder="6261828036"
+                      placeholder="e.g. 6261828036"
+                      autoComplete="off"
                       className="w-full bg-white border border-border rounded-xl px-4 py-3 text-sm font-bold text-dark focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -1496,7 +1499,8 @@ const AdminDashboard = ({ activeTab }) => {
                       type="text"
                       value={helpline2}
                       onChange={(e) => setHelpline2(e.target.value)}
-                      placeholder="9755339783"
+                      placeholder="e.g. 9755339783"
+                      autoComplete="off"
                       className="w-full bg-white border border-border rounded-xl px-4 py-3 text-sm font-bold text-dark focus:outline-none focus:border-primary"
                     />
                   </div>
