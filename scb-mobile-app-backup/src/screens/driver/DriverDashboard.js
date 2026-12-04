@@ -14,6 +14,7 @@ import {
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 const { width } = Dimensions.get('window');
 
@@ -62,7 +63,11 @@ export default function DriverDashboard({ navigation }) {
 
   useEffect(() => {
     loadDriverData();
+    const t = setInterval(loadDriverData, 15000);
+    return () => clearInterval(t);
   }, [loadDriverData]);
+
+  useSocketRefresh(loadDriverData, ['booking:created', 'booking:updated', 'booking:deleted']);
 
   const onRefresh = () => {
     setRefreshing(true);

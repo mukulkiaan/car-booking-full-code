@@ -22,6 +22,7 @@ import { LineChart, PieChart } from 'react-native-chart-kit';
 import * as ImagePicker from 'expo-image-picker';
 import { LanguageContext } from '../../context/LanguageContext';
 import { AuthContext } from '../../context/AuthContext';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 const { width } = Dimensions.get('window');
 
@@ -313,7 +314,11 @@ export default function AdminDashboard({ navigation }) {
 
   useEffect(() => {
     loadAdminData();
+    const t = setInterval(loadAdminData, 30000);
+    return () => clearInterval(t);
   }, [loadAdminData]);
+
+  useSocketRefresh(loadAdminData, ['booking:created', 'booking:updated', 'booking:deleted', 'drivers:refresh', 'customers:refresh', 'catalog:refresh', 'settings:refresh']);
 
   const onRefresh = () => {
     setRefreshing(true);

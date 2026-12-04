@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import prisma from '../prisma.js';
 import { authMiddleware } from '../auth.js';
+import { emitEvent } from '../socket.js';
 
 const router = Router();
 
@@ -89,6 +90,7 @@ router.post('/drivers', async (req, res) => {
     });
   }
 
+  emitEvent('drivers:refresh');
   res.status(201).json(driverRow(user));
 });
 
@@ -135,6 +137,7 @@ router.patch('/drivers/:userId', async (req, res) => {
     }
   }
 
+  emitEvent('drivers:refresh');
   res.json(driverRow(user));
 });
 
@@ -148,6 +151,7 @@ router.patch('/drivers/:userId/approval', async (req, res) => {
     data: { driverProfile: { update: { approvalStatus: status } } },
     include: { driverProfile: true },
   });
+  emitEvent('drivers:refresh');
   res.json(driverRow(user));
 });
 
@@ -159,6 +163,7 @@ router.delete('/drivers/:userId', async (req, res) => {
   const dp = await prisma.driverProfile.findUnique({ where: { userId: req.params.userId } });
   if (dp) await prisma.driverProfile.delete({ where: { userId: req.params.userId } });
   await prisma.user.delete({ where: { id: req.params.userId, role: 'DRIVER' } });
+  emitEvent('drivers:refresh');
   res.json({ ok: true });
 });
 
@@ -198,6 +203,7 @@ router.post('/customers', async (req, res) => {
       plainPassword: String(password),
     },
   });
+  emitEvent('customers:refresh');
   res.status(201).json(customerRow(user));
 });
 
@@ -215,6 +221,7 @@ router.patch('/customers/:userId', async (req, res) => {
     where: { id: req.params.userId, role: 'CUSTOMER' },
     data,
   });
+  emitEvent('customers:refresh');
   res.json(customerRow(user));
 });
 
@@ -226,6 +233,7 @@ router.delete('/customers/:userId', async (req, res) => {
     await prisma.booking.deleteMany({ where: { customerId: req.params.userId } });
   }
   await prisma.user.delete({ where: { id: req.params.userId, role: 'CUSTOMER' } });
+  emitEvent('customers:refresh');
   res.json({ ok: true });
 });
 
@@ -262,6 +270,7 @@ router.post('/cars', async (req, res) => {
       commissionPercent: commissionPercent !== undefined ? Number(commissionPercent) : 12.0,
     }
   });
+  emitEvent('catalog:refresh');
   res.status(201).json({
     id: c.id,
     name: c.name,
@@ -295,6 +304,7 @@ router.patch('/cars/commissions/bulk', async (req, res) => {
         return null;
       })
     );
+    emitEvent('catalog:refresh');
     res.json({ ok: true, updated: updates.filter(Boolean).length });
   } catch (err) {
     console.error('Bulk commission update error:', err);
@@ -317,6 +327,7 @@ router.patch('/cars/:id', async (req, res) => {
     where: { id: Number(req.params.id) },
     data,
   });
+  emitEvent('catalog:refresh');
   res.json({
     id: c.id,
     name: c.name,
@@ -334,6 +345,7 @@ router.delete('/cars/:id', async (req, res) => {
   await prisma.carCategory.delete({
     where: { id: Number(req.params.id) },
   });
+  emitEvent('catalog:refresh');
   res.json({ ok: true });
 });
 
@@ -585,6 +597,7 @@ router.patch('/settings', async (req, res) => {
         },
       });
     }
+    emitEvent('settings:refresh');
     return res.json({ success: true, settings: updated });
   } catch (e) {
     console.error('UPDATE_ADMIN_SETTINGS_ERROR:', e);

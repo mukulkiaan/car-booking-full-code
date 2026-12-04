@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import { COLORS } from '../../theme/colors';
 import LocationPickerModal from '../shared/LocationPickerModal';
 import LeafletMapView from '../../components/LeafletMapView';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 const { width, height } = Dimensions.get('window');
 
@@ -97,36 +98,39 @@ export default function BookRideScreen({ navigation }) {
   const [advanceModalVisible, setAdvanceModalVisible] = useState(false);
   const [enteredUtr, setEnteredUtr] = useState('');
 
-  // Fetch cars on mount
+  const fetchCars = useCallback(async () => {
+    try {
+      const res = await api.get('/api/catalog/cars');
+      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        const merged = res.data.map((c) => ({
+          ...c,
+          emoji: getCarEmoji(c.name),
+        }));
+        setCars(merged);
+        // Preserve selection or default to Echo/Sedan
+        setSelectedCar((prev) => {
+          if (!prev) return merged[0];
+          const updated = merged.find((c) => c.id === prev.id || c.name === prev.name);
+          return updated || merged[0];
+        });
+      }
+    } catch (err) {
+      console.warn('Could not load online fleet categories, using defaults:', err.message);
+    }
+  }, []);
+
+  const fetchSettings = useCallback(async () => {
+    try {
+      const res = await api.get('/api/catalog/settings');
+      if (res.data) setAppSettings(res.data);
+    } catch (err) {
+      console.warn('Could not load app settings:', err.message);
+    }
+  }, []);
+
+  // Fetch cars & settings on mount
   useEffect(() => {
-    const fetchCars = async () => {
-      try {
-        const res = await api.get('/api/catalog/cars');
-        if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-          const merged = res.data.map((c) => ({
-            ...c,
-            emoji: getCarEmoji(c.name),
-          }));
-          setCars(merged);
-          // Preserve selection or default to Echo/Sedan
-          setSelectedCar((prev) => prev || merged[0]);
-        }
-      } catch (err) {
-        console.warn('Could not load online fleet categories, using defaults:', err.message);
-      }
-    };
-
     fetchCars();
-
-    // Fetch dynamic Admin QR and helpline settings
-    const fetchSettings = async () => {
-      try {
-        const res = await api.get('/api/catalog/settings');
-        if (res.data) setAppSettings(res.data);
-      } catch (err) {
-        console.warn('Could not load app settings:', err.message);
-      }
-    };
     fetchSettings();
 
     // Default booking date & time
@@ -135,7 +139,10 @@ export default function BookRideScreen({ navigation }) {
     const timeStr = today.toTimeString().split(' ')[0].substring(0, 5);
     setBookingDate(dateStr);
     setBookingTime(timeStr);
-  }, []);
+  }, [fetchCars, fetchSettings]);
+
+  useSocketRefresh(fetchCars, ['catalog:refresh']);
+  useSocketRefresh(fetchSettings, ['settings:refresh']);
 
   // Calculate route — uses coordinates if available, else text
   const calculateRoute = async (pOverride, dOverride, pCoordOverride, dCoordOverride) => {

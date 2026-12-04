@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 export default function DriverHistoryScreen() {
   const [history, setHistory] = useState([]);
@@ -41,6 +42,8 @@ export default function DriverHistoryScreen() {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
+
+  useSocketRefresh(fetchHistory, ['booking:updated', 'booking:deleted']);
 
   const onRefresh = () => {
     setRefreshing(true);

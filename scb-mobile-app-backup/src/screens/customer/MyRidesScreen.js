@@ -13,6 +13,7 @@ import {
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 export default function MyRidesScreen({ navigation }) {
   const [bookings, setBookings] = useState([]);
@@ -53,7 +54,11 @@ export default function MyRidesScreen({ navigation }) {
 
   useEffect(() => {
     fetchBookings();
+    const interval = setInterval(fetchBookings, 15000);
+    return () => clearInterval(interval);
   }, [fetchBookings]);
+
+  useSocketRefresh(fetchBookings, ['booking:created', 'booking:updated', 'booking:deleted']);
 
   const onRefresh = () => {
     setRefreshing(true);

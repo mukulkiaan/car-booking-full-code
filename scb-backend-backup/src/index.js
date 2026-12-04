@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import prisma from './prisma.js';
+import { initSocket, getIO } from './socket.js';
 import authRoutes from './routes/auth.routes.js';
 import bookingsRoutes from './routes/bookings.routes.js';
 import adminRoutes from './routes/admin.routes.js';
@@ -11,6 +13,7 @@ import catalogRoutes from './routes/catalog.routes.js';
 import { initWhatsApp } from './services/whatsapp.service.js';
 
 const app = express();
+const server = http.createServer(app);
 const PORT = process.env.PORT || 4000;
 
 // Railway/Proxy support
@@ -21,8 +24,18 @@ const allowedOrigins = [
   'http://localhost:5173',
   'https://cab-book-barwani.netlify.app',
   'https://carbookingbarwani.netlify.app',
+  'https://safarsetunimad.netlify.app',
   process.env.CORS_ORIGIN
 ].filter(Boolean);
+
+// Initialize Socket.io real-time engine
+const io = initSocket(server, allowedOrigins);
+
+// Middleware to attach io to req
+app.use((req, _res, next) => {
+  req.io = io;
+  next();
+});
 
 app.use(
   cors({
@@ -90,7 +103,7 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', async () => {
+server.listen(PORT, '0.0.0.0', async () => {
   console.log(`🚀 Server started on port ${PORT}`);
   console.log(`🔗 Allowed Origins: ${allowedOrigins.join(', ')}`);
   

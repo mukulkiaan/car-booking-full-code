@@ -4,6 +4,7 @@ import prisma from '../prisma.js';
 import { authMiddleware } from '../auth.js';
 import { bookingToJson, STATUS_FROM_UI, getBookingOtp } from '../formatters.js';
 import { resolveRoute } from '../services/map.service.js';
+import { emitEvent } from '../socket.js';
 import {
   notifyAdminNewBooking,
   notifyAdminAdvancePayment,
@@ -106,7 +107,7 @@ router.post('/', authMiddleware(['CUSTOMER']), async (req, res) => {
 
     // Notify Admin of new booking creation
     notifyAdminNewBooking(booking, booking.customer?.name);
-
+    emitEvent('booking:created', { booking: bookingToJson(booking) });
     return res.status(201).json(bookingToJson(booking));
   } catch (e) {
     console.error(e);
@@ -155,6 +156,7 @@ router.post('/admin', authMiddleware(['ADMIN']), async (req, res) => {
       },
       include: includeBooking,
     });
+    emitEvent('booking:created', { booking: bookingToJson(booking) });
     return res.status(201).json(bookingToJson(booking));
   } catch (e) {
     console.error(e);
@@ -182,6 +184,7 @@ router.patch('/:id', authMiddleware(['ADMIN', 'DRIVER', 'CUSTOMER']), async (req
         data: { status: 'CANCELLED' },
         include: includeBooking,
       });
+      emitEvent('booking:updated', { booking: bookingToJson(updated) });
       return res.json(bookingToJson(updated));
     }
 
@@ -193,6 +196,7 @@ router.patch('/:id', authMiddleware(['ADMIN', 'DRIVER', 'CUSTOMER']), async (req
           data: { status: 'ACCEPTED' },
           include: includeBooking,
         });
+        emitEvent('booking:updated', { booking: bookingToJson(updated) });
         return res.json(bookingToJson(updated));
       }
       if (req.body.action === 'complete' || req.body.action === 'verify_otp' || req.body.status === 'Completed') {
@@ -229,6 +233,7 @@ router.patch('/:id', authMiddleware(['ADMIN', 'DRIVER', 'CUSTOMER']), async (req
           console.error('Auto payment creation error on trip completion:', payErr);
         }
 
+        emitEvent('booking:updated', { booking: bookingToJson(updated) });
         return res.json(bookingToJson(updated));
       }
       return res.status(400).json({ message: 'Invalid driver update' });
@@ -291,6 +296,7 @@ router.patch('/:id', authMiddleware(['ADMIN', 'DRIVER', 'CUSTOMER']), async (req
       notifyCustomerTripStatus(updated.customerId, updated.id, updated.status);
     }
 
+    emitEvent('booking:updated', { booking: bookingToJson(updated) });
     return res.json(bookingToJson(updated));
   } catch (e) {
     console.error(e);
@@ -301,6 +307,7 @@ router.patch('/:id', authMiddleware(['ADMIN', 'DRIVER', 'CUSTOMER']), async (req
 router.delete('/:id', authMiddleware(['ADMIN']), async (req, res) => {
   try {
     await prisma.booking.delete({ where: { id: req.params.id } });
+    emitEvent('booking:deleted', { id: req.params.id });
     return res.json({ ok: true });
   } catch (e) {
     return res.status(500).json({ message: 'Delete failed' });
@@ -383,6 +390,7 @@ router.post('/:id/advance-payment', authMiddleware(['CUSTOMER']), async (req, re
 
     // Notify Admin of advance payment receipt
     notifyAdminAdvancePayment(updated);
+    emitEvent('booking:updated', { booking: bookingToJson(updated) });
 
     return res.json({ success: true, booking: bookingToJson(updated) });
   } catch (e) {

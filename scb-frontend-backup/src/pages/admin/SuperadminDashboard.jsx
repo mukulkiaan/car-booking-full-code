@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FaUserShield, FaEdit, FaTimesCircle, FaLock, FaPhoneAlt, FaEye, FaEyeSlash } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { api } from '../../lib/api.js';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh.js';
 
 const SuperadminDashboard = () => {
   const [admins, setAdmins] = useState([]);
@@ -23,6 +24,8 @@ const SuperadminDashboard = () => {
   useEffect(() => {
     loadAdmins();
   }, [loadAdmins]);
+
+  useSocketRefresh(loadAdmins, ['admins:refresh']);
 
   const togglePasswordVisibility = (id) => {
     setShowPasswordMap((prev) => ({ ...prev, [id]: !prev[id] }));

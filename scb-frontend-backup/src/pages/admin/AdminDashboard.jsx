@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import RouteMap from '../../components/RouteMap';
 import AdminListToolbar from '../../components/admin/AdminListToolbar';
 import { api } from '../../lib/api.js';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh.js';
 
 function matchQuery(query, ...fields) {
   const q = query.trim().toLowerCase();
@@ -261,9 +262,12 @@ const AdminDashboard = ({ activeTab }) => {
 
   useEffect(() => {
     loadAll();
-    const t = setInterval(loadAll, 15000);
+    const t = setInterval(loadAll, 30000);
     return () => clearInterval(t);
   }, []);
+
+  // ⚡ Real-time Socket.io auto-refresh
+  useSocketRefresh(loadAll, ['booking:created', 'booking:updated', 'booking:deleted', 'drivers:refresh', 'customers:refresh', 'catalog:refresh', 'settings:refresh']);
 
   const handleQrImageUpload = (e) => {
     const file = e.target.files && e.target.files[0];

@@ -19,6 +19,7 @@ import {
 import LeafletMapView from '../../components/LeafletMapView';
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 const { width, height } = Dimensions.get('window');
 
@@ -73,9 +74,11 @@ export default function DriverJobsScreen() {
 
   useEffect(() => {
     fetchJobs();
-    const interval = setInterval(fetchJobs, 8000);
+    const interval = setInterval(fetchJobs, 15000);
     return () => clearInterval(interval);
   }, [fetchJobs]);
+
+  useSocketRefresh(fetchJobs, ['booking:created', 'booking:updated', 'booking:deleted']);
 
   const onRefresh = () => {
     setRefreshing(true);

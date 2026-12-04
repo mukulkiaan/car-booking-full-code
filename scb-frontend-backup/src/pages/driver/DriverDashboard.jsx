@@ -10,6 +10,7 @@ import {
 import toast from 'react-hot-toast';
 import RouteMap from '../../components/RouteMap';
 import { api } from '../../lib/api.js';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh.js';
 
 const DriverDashboard = ({ activeTab, user, setDriverTab }) => {
   const { t } = useTranslation();
@@ -85,9 +86,12 @@ const DriverDashboard = ({ activeTab, user, setDriverTab }) => {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 4000);
+    const interval = setInterval(loadData, 15000);
     return () => clearInterval(interval);
   }, [loadData]);
+
+  // ⚡ Real-time Socket.io auto-refresh
+  useSocketRefresh(loadData, ['booking:created', 'booking:updated', 'booking:deleted']);
 
   // Clean up navigation simulation timer on unmount
   useEffect(() => {

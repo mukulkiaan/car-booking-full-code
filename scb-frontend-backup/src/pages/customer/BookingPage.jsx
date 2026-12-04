@@ -15,6 +15,7 @@ import {
 import toast from 'react-hot-toast';
 import RouteMap from '../../components/RouteMap';
 import { api, postMapRoute, searchPlaces, reverseGeocodeCoord } from '../../lib/api.js';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh.js';
 
 // ── UBER / OLA GRADE CUSTOM MARKERS ──
 const createPickupIcon = () =>
@@ -468,7 +469,7 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
   const [advanceUtr, setAdvanceUtr] = useState('');
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
 
-  useEffect(() => {
+  const loadSettings = useCallback(() => {
     api('/api/catalog/settings')
       .then((res) => {
         if (res) {
@@ -483,6 +484,12 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  useSocketRefresh(loadSettings, ['settings:refresh']);
 
   const handleWhatsApp = () => {
     const text = `Namaste SafarSetu! I want to book a ride from "${pickup || 'Pickup'}" to "${drop || 'Destination'}". Total Distance: ${distance > 0 ? `${distance} KM` : 'To be calculated'}. Selected Vehicle: ${selectedCar?.name || 'Cab'} (₹${selectedCar?.pricePerKm || 12}/km). Please provide the final negotiated fare.`;
@@ -572,27 +579,36 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
   }, []);
 
   // Fetch cars catalog
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const list = await api('/api/catalog/cars');
-        if (!cancelled && Array.isArray(list) && list.length) {
-          setCars(list);
-          setSelectedCar(list[0]);
-        }
-      } catch {
-        if (!cancelled) setCars(DEFAULT_CARS);
+  const loadCars = useCallback(async () => {
+    try {
+      const list = await api('/api/catalog/cars');
+      if (Array.isArray(list) && list.length) {
+        setCars(list);
+        setSelectedCar((prev) => {
+          if (!prev) return list[0];
+          const updated = list.find((c) => c.id === prev.id || c.name === prev.name);
+          return updated || list[0];
+        });
       }
-    })();
-    return () => { cancelled = true; };
+    } catch {
+      setCars((prev) => (prev.length ? prev : DEFAULT_CARS));
+    }
   }, []);
 
   useEffect(() => {
+    loadCars();
+  }, [loadCars]);
+
+  useSocketRefresh(loadCars, ['catalog:refresh']);
+
+  useEffect(() => {
     loadBookings();
-    const interval = setInterval(loadBookings, 5000);
+    const interval = setInterval(loadBookings, 15000);
     return () => clearInterval(interval);
   }, [loadBookings]);
+
+  // ⚡ Real-time Socket.io auto-refresh
+  useSocketRefresh(loadBookings, ['booking:created', 'booking:updated', 'booking:deleted']);
 
   // Recalculate Route when coords or text changes
   const calculateRoute = useCallback(async (pText, dText, pCoord, dCoord) => {

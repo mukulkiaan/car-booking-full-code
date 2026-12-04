@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 export default function DriverEarningsScreen() {
   const [earningsData, setEarningsData] = useState({
@@ -45,6 +46,8 @@ export default function DriverEarningsScreen() {
   useEffect(() => {
     fetchEarnings();
   }, []);
+
+  useSocketRefresh(fetchEarnings, ['booking:updated']);
 
   const onRefresh = () => {
     setRefreshing(true);

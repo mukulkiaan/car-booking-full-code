@@ -12,6 +12,7 @@ import {
 import api from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import LeafletMapView from '../../components/LeafletMapView';
+import { useSocketRefresh } from '../../hooks/useSocketRefresh';
 
 const { width, height } = Dimensions.get('window');
 
@@ -52,10 +53,12 @@ export default function LiveTrackingScreen({ route, navigation }) {
 
   useEffect(() => {
     fetchActiveBooking();
-    // Set up real-time polling simulation for live track
-    const interval = setInterval(fetchActiveBooking, 8000);
+    // Set up real-time polling fallback for live track
+    const interval = setInterval(fetchActiveBooking, 15000);
     return () => clearInterval(interval);
   }, []);
+
+  useSocketRefresh(fetchActiveBooking, ['booking:updated', 'booking:deleted']);
 
   const fetchActiveBooking = async () => {
     try {
