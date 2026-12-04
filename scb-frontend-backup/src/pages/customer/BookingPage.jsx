@@ -440,7 +440,7 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
   const [status, setStatus] = useState('idle');
   const [bookingDate, setBookingDate] = useState('');
   const [bookingTime, setBookingTime] = useState('');
-  const [showMobilePanel, setShowMobilePanel] = useState(true);
+  const [showMobilePanel, setShowMobilePanel] = useState(false);
   const [allBookings, setAllBookings] = useState([]);
 
   const routeTimer = useRef(null);
@@ -896,11 +896,11 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
   }, [cars, modalFilter, modalSearch, modalRateFilter]);
 
   return (
-    <div className="pt-16 min-h-screen bg-background text-dark">
+    <div className="pt-16 min-h-screen bg-background text-dark overflow-x-hidden">
 
       {/* ── CUSTOMER DASHBOARD ── */}
       {isDashboardView && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-4 sm:p-8 lg:p-12 max-w-7xl mx-auto space-y-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-4 sm:p-8 lg:p-12 pb-24 sm:pb-12 max-w-7xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
             <div>
               <div className="flex flex-wrap items-center gap-3">
@@ -1099,7 +1099,7 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
 
           {/* ── SIDE BOOKING PANEL ── */}
           <div className={`w-full lg:w-[440px] transition-all duration-300 ${showMobilePanel ? 'hidden lg:block' : 'block'} lg:h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar border-b lg:border-b-0 lg:border-r border-border bg-background/80 backdrop-blur-xl z-20 lg:flex-shrink-0`}>
-             <div className="p-4 sm:p-6 space-y-6">
+             <div className="p-3.5 sm:p-6 pb-24 lg:pb-6 space-y-5 sm:space-y-6">
                 
                 {/* Brand Desktop Header */}
                 <div className="hidden lg:block">
@@ -1362,24 +1362,24 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
                         Instant Fare Quote
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       <a
-                        href={`tel:${appSettings.helpline1}`}
-                        className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white border border-border text-dark text-xs font-black shadow-sm hover:bg-dark hover:text-white transition-all text-center"
+                        href={`tel:${appSettings.helpline1 || '6261828036'}`}
+                        className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white border border-border text-dark text-xs font-black shadow-sm hover:bg-dark hover:text-white transition-all text-center"
                       >
-                        <FaPhoneAlt size={10} className="text-primary" /> Call {appSettings.helpline1}
+                        <FaPhoneAlt size={10} className="text-primary shrink-0" /> <span className="truncate">Call {appSettings.helpline1 || '6261828036'}</span>
                       </a>
                       <button
                         type="button"
                         onClick={handleWhatsApp}
-                        className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-green-500 hover:bg-green-600 text-white text-xs font-black shadow-sm transition-all text-center"
+                        className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-green-500 hover:bg-green-600 text-white text-xs font-black shadow-sm transition-all text-center"
                       >
-                        <FaWhatsapp size={14} /> WhatsApp Chat
+                        <FaWhatsapp size={14} className="shrink-0" /> <span>WhatsApp Chat</span>
                       </button>
                     </div>
                     <div className="text-center pt-0.5">
-                      <a href={`tel:${appSettings.helpline2}`} className="text-[10px] text-muted hover:text-dark font-bold underline">
-                        Alternate Helpline: {appSettings.helpline2}
+                      <a href={`tel:${appSettings.helpline2 || '9755339783'}`} className="text-[10px] text-muted hover:text-dark font-bold underline">
+                        Alternate Helpline: {appSettings.helpline2 || '9755339783'}
                       </a>
                     </div>
                   </div>
@@ -1507,12 +1507,12 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
             )}
 
             {/* ── TOP RIGHT: GOOGLE MAPS STYLE LAYER SWITCHER (DEFAULT, SATELLITE, TERRAIN, TRAFFIC) ── */}
-            <div className="absolute top-4 right-4 z-[990] flex items-center gap-1.5 bg-background/95 backdrop-blur-md p-1.5 rounded-2xl border border-border shadow-2xl">
+            <div className="absolute top-3 left-2 right-2 sm:left-auto sm:top-4 sm:right-4 z-[990] flex items-center gap-1 sm:gap-1.5 bg-background/95 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-border shadow-2xl overflow-x-auto no-scrollbar max-w-[calc(100%-16px)]">
               {Object.entries(MAP_LAYERS).map(([key, item]) => (
                 <button
                   key={key}
                   onClick={() => setMapLayer(key)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 sm:gap-1.5 transition-all shrink-0 ${
                     mapLayer === key
                       ? 'bg-primary text-dark shadow-md shadow-primary/30 scale-105 ring-2 ring-primary/40'
                       : 'text-muted hover:text-dark hover:bg-dark/5'
@@ -1807,7 +1807,7 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
 
       {/* ── MY RIDES ── */}
       {activeTab === 'My Rides' && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 sm:p-8 lg:p-12 max-w-6xl mx-auto">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 sm:p-8 lg:p-12 pb-24 sm:pb-12 max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-4xl font-black italic tracking-tighter uppercase text-dark">{t('booking.rides_history')}</h2>
             <div className="bg-primary/10 px-3 py-1.5 rounded-xl border border-primary/20">
@@ -1876,34 +1876,59 @@ const BookingPage = ({ activeTab, user, setCustomerTab }) => {
 
       {/* ── SUPPORT ── */}
       {activeTab === 'Support' && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 sm:p-8 lg:p-12 max-w-4xl mx-auto">
-          <div className="glass-card p-6 sm:p-12 text-center relative overflow-hidden">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 sm:p-8 lg:p-12 pb-28 sm:pb-12 max-w-4xl mx-auto">
+          <div className="glass-card p-5 sm:p-12 text-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 bg-primary/5 rounded-full blur-[100px]" />
-            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8 text-primary text-2xl sm:text-4xl shadow-xl shadow-primary/5">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-5 sm:mb-8 text-primary text-2xl sm:text-4xl shadow-xl shadow-primary/5">
               <FaHeadset />
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black italic tracking-tighter uppercase mb-3 sm:mb-4">{t('booking.support_title')}</h2>
-            <p className="text-muted mb-8 sm:mb-12 max-w-md mx-auto text-sm">
+            <h2 className="text-xl sm:text-4xl font-black italic tracking-tighter uppercase mb-2 sm:mb-4">{t('booking.support_title')}</h2>
+            <p className="text-muted mb-6 sm:mb-10 max-w-md mx-auto text-xs sm:text-sm">
               {t('booking.support_desc')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              <button className="p-6 sm:p-8 bg-dark/5 rounded-2xl sm:rounded-3xl border border-border hover:border-primary/30 transition-all text-left group">
+              <button className="p-5 sm:p-8 bg-dark/5 rounded-2xl sm:rounded-3xl border border-border hover:border-primary/30 transition-all text-left group">
                 <FaRoute className="text-primary text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:scale-110 transition-all" />
                 <h4 className="font-bold mb-1 text-sm sm:text-base text-dark">{t('booking.ride_issues')}</h4>
                 <p className="text-xs text-muted">{t('booking.ride_issues_desc')}</p>
               </button>
-              <button className="p-6 sm:p-8 bg-dark/5 rounded-2xl sm:rounded-3xl border border-border hover:border-primary/30 transition-all text-left group">
+              <button className="p-5 sm:p-8 bg-dark/5 rounded-2xl sm:rounded-3xl border border-border hover:border-primary/30 transition-all text-left group">
                 <FaCreditCard className="text-primary text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:scale-110 transition-all" />
                 <h4 className="font-bold mb-1 text-sm sm:text-base text-dark">{t('booking.payment_wallet')}</h4>
                 <p className="text-xs text-muted">{t('booking.payment_wallet_desc')}</p>
               </button>
             </div>
-            <a 
-              href="tel:+916261828036"
-              className="mt-8 sm:mt-12 p-4 sm:p-6 bg-primary text-dark rounded-2xl sm:rounded-3xl font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:scale-105 transition-all text-sm shadow-xl shadow-primary/20"
-            >
-              <FaPhoneAlt /> {t('booking.call_helpdesk')}
-            </a>
+
+            {/* Payment QR (Admin Uploaded QR) */}
+            {(appSettings.qrCodeUrl || appSettings.upiId) && (
+              <div className="mt-6 sm:mt-8 p-5 sm:p-6 bg-dark/5 rounded-2xl sm:rounded-3xl border border-border flex flex-col items-center justify-center">
+                <p className="text-xs font-black uppercase tracking-widest text-dark mb-3">
+                  Payment QR Code
+                </p>
+                <div className="w-44 h-44 sm:w-52 sm:h-52 bg-white p-3 rounded-2xl border border-border shadow-md flex items-center justify-center">
+                  <img
+                    src={appSettings.qrCodeUrl || `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(`upi://pay?pa=${appSettings.upiId}&pn=SafarSetu&am=${appSettings.advanceAmount || 200}&cu=INR`)}`}
+                    alt="SafarSetu Payment QR Code"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="mt-6 sm:mt-10 space-y-3">
+              <a 
+                href={`tel:+91${appSettings.helpline1 || '6261828036'}`}
+                className="p-4 sm:p-5 bg-primary text-dark rounded-2xl sm:rounded-3xl font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:scale-[1.02] transition-all text-xs sm:text-sm shadow-xl shadow-primary/20"
+              >
+                <FaPhoneAlt className="shrink-0" /> <span>{t('booking.call_helpdesk')} ({appSettings.helpline1 || '6261828036'})</span>
+              </a>
+              <a 
+                href={`tel:+91${appSettings.helpline2 || '9755339783'}`}
+                className="p-3.5 sm:p-4 bg-dark/5 border border-border text-dark rounded-2xl sm:rounded-3xl font-black uppercase tracking-widest flex items-center justify-center gap-2.5 hover:border-primary/40 transition-all text-xs sm:text-sm"
+              >
+                <FaPhoneAlt className="text-primary shrink-0" /> <span>Alternate Number: {appSettings.helpline2 || '9755339783'}</span>
+              </a>
+            </div>
           </div>
         </motion.div>
       )}

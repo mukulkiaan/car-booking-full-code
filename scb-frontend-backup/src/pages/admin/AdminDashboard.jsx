@@ -683,7 +683,7 @@ const AdminDashboard = ({ activeTab }) => {
   };
 
   return (
-    <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 bg-background min-h-screen text-dark">
+    <div className="pt-20 pb-24 md:pb-8 px-3 sm:px-4 lg:px-6 bg-background min-h-screen text-dark overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         
         {activeTab === 'Dashboard' && (

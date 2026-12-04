@@ -16,7 +16,7 @@ const LandingPage = ({ user, setIsAuthOpen }) => {
   };
 
   return (
-    <div className="bg-secondary min-h-screen">
+    <div className="bg-secondary min-h-screen overflow-x-hidden pb-20 md:pb-0">
       <Hero user={user} setIsAuthOpen={setIsAuthOpen} onExploreCars={scrollToCars} />
       <div id="cars-section">
         <Cars user={user} setIsAuthOpen={setIsAuthOpen} />

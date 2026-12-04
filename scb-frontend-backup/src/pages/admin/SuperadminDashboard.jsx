@@ -55,7 +55,7 @@ const SuperadminDashboard = () => {
   };
 
   return (
-    <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 bg-background min-h-screen text-dark">
+    <div className="pt-20 pb-24 md:pb-8 px-3 sm:px-4 lg:px-6 bg-background min-h-screen text-dark overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-4 sm:p-8">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:mb-8">

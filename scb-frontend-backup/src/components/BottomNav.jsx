@@ -94,9 +94,9 @@ const BottomNav = ({
   };
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-4">
-      <div className="bg-background/95 backdrop-blur-xl border border-border rounded-[2rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] overflow-hidden">
-        <div className="flex items-center justify-between overflow-x-auto no-scrollbar py-2 px-2 scroll-smooth">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-2 sm:px-4 pb-2 sm:pb-4">
+      <div className="bg-background/95 backdrop-blur-xl border border-border rounded-2xl sm:rounded-[2rem] shadow-[0_-10px_40px_rgba(0,0,0,0.08)] overflow-hidden">
+        <div className={`flex items-center ${currentMenu.length <= 5 ? 'justify-around' : 'justify-start'} overflow-x-auto no-scrollbar py-1.5 px-1 sm:px-2 scroll-smooth`}>
           {currentMenu.map((item, index) => {
             const isActive = checkIsActive(item);
 
@@ -105,14 +105,14 @@ const BottomNav = ({
                 key={index}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleNavClick(item)}
-                className={`relative flex flex-col items-center gap-1 min-w-[75px] py-2 px-1 rounded-2xl transition-all duration-300 ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 ${currentMenu.length <= 5 ? 'flex-1 min-w-[52px]' : 'min-w-[64px] shrink-0'} py-1.5 px-1 rounded-xl sm:rounded-2xl transition-all duration-300 ${
                   isActive ? 'text-primary' : 'text-muted hover:text-dark'
                 }`}
               >
-                <div className={`text-lg sm:text-xl transition-transform duration-300 ${isActive ? 'scale-110' : ''}`}>
+                <div className={`text-base sm:text-xl transition-transform duration-300 ${isActive ? 'scale-110' : ''}`}>
                   {item.icon}
                 </div>
-                <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-widest whitespace-nowrap transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-60'}`}>
+                <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-tight sm:tracking-wider whitespace-nowrap transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-70'}`}>
                   {item.label}
                 </span>
                 {isActive && (
