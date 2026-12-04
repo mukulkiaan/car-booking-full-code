@@ -98,7 +98,8 @@ const Hero = ({ user, setIsAuthOpen, onExploreCars }) => {
           <div className="relative z-10 group px-4 sm:px-8 lg:px-0">
             <img
               src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=1000"
-              alt="SUV"
+              alt="SafarSetu Nimad SUV car rental for family, wedding and outstation trips"
+              decoding="async"
               className="rounded-[2rem] md:rounded-[3rem] shadow-2xl border border-border group-hover:border-primary/30 transition-all duration-500 w-full object-cover aspect-[4/3] lg:aspect-auto lg:h-[500px]"
             />
 

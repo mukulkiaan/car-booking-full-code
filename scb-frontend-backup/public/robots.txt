@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /superadmin
+Disallow: /driver
+
+Sitemap: https://safarsetunimad.netlify.app/sitemap.xml

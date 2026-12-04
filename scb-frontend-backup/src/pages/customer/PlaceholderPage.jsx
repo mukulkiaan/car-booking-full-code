@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaArrowLeft, FaWhatsapp, FaPhoneAlt, FaMapMarkerAlt, FaShieldAlt, FaClock, FaUsers } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import SEO from '../../components/SEO';
 
 const PlaceholderPage = ({ title }) => {
   const { t } = useTranslation();
@@ -22,6 +23,11 @@ const PlaceholderPage = ({ title }) => {
   if (isAbout) {
     return (
       <div className="pt-24 pb-32 min-h-screen bg-background px-4 sm:px-6">
+        <SEO
+          title="About SafarSetu Nimad | Local Car Booking Marketplace in Madhya Pradesh"
+          description="Learn how SafarSetu Nimad connects travelers in Barwani, Khargone, Sendhwa, and Manawar with independent car owners and drivers for safe local and outstation trips."
+          path="/about"
+        />
         <motion.div
           initial="hidden"
           animate="visible"
@@ -81,6 +87,11 @@ const PlaceholderPage = ({ title }) => {
   if (isContact) {
     return (
       <div className="pt-24 pb-32 min-h-screen bg-background flex items-center justify-center px-4">
+        <SEO
+          title="Contact SafarSetu Nimad | 24x7 Car Booking Helpdesk & WhatsApp Support"
+          description="Contact SafarSetu Nimad on +91 6261828036 or +91 9755339783 for car booking enquiries in Barwani, Khargone, Sendhwa, and Manawar."
+          path="/contact"
+        />
         <motion.div
           initial="hidden"
           animate="visible"

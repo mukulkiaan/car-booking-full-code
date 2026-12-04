@@ -66,7 +66,9 @@ const Cars = ({ user, setIsAuthOpen }) => {
                 <div className="h-36 md:h-44 flex items-center justify-center mb-5 md:mb-8">
                   <motion.img
                     src={car.image}
-                    alt={car.name}
+                    alt={`${car.name} (${car.type}) - ${car.seats} seater car available for booking in Nimad`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
